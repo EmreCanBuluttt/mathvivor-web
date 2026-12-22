@@ -7,7 +7,7 @@
 /* CTA band: stack text over buttons while the dock narrows the container */
 @media (max-width: 1180px) { .page-galeri .cta, .page-sponsorluk .cta, .page-takvim .cta { grid-template-columns: minmax(0, 1fr); } }
 /* three-button CTA rows (message + WhatsApp + ghost link) always stack, so the copy never gets squeezed */
-.ar-tk-end .cta { grid-template-columns: minmax(0, 1fr); }
+.ar-tk-end .cta, .page-galeri .cta { grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- shared: filter chips ---------- */
 .ar-chips { display: flex; flex-wrap: wrap; gap: 10px; }

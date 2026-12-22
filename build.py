@@ -83,6 +83,7 @@ def jsonld():
         "logo": S["url"].rstrip("/") + "/assets/img/marka/logo-640.png",
         "image": S["url"].rstrip("/") + "/" + S["og_image"],
         "description": home["description"], "areaServed": "TR",
+        "email": S["email"], "sameAs": S["same_as"],
         "parentOrganization": {"@type": "Organization", "name": S["partner_name"], "url": S["partner_url"]},
     }, ensure_ascii=False)
 
@@ -128,7 +129,7 @@ def build():
             # GitHub Pages serves 404.html at any depth: make asset and page links root-absolute
             out = re.sub(r'(href|src|srcset)="(?!https?:|mailto:|tel:|#|/|data:)([^"]+)"', r'\1="/\2"', out)
             out = re.sub(r'(srcset="[^"]*?,\s*)(?!/)(assets/)', r'\1/\2', out)
-        (SITE / f"{slug}.html").write_text(out, encoding="utf-8")
+        (SITE / f"{slug}.html").write_text(out, encoding="utf-8", newline="\n")
         built.append(slug)
     for old in SITE.glob("*.html"):
         if old.stem not in built:
@@ -139,8 +140,8 @@ def build():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in urls]
     sm.append("</urlset>")
-    (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
-    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {S['url'].rstrip('/')}/sitemap.xml\n", encoding="utf-8")
+    (SITE / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8", newline="\n")
+    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {S['url'].rstrip('/')}/sitemap.xml\n", encoding="utf-8", newline="\n")
     return built, problems
 
 

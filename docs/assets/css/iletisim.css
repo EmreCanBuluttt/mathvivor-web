@@ -84,6 +84,7 @@
 .ct-line-txt { min-width: 0; }
 .ct-line-label { display: block; font-family: var(--display); font-weight: 700; font-size: .88rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .ct-line-value { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(1.45rem, 2.5vw, 2rem); line-height: 1.1; letter-spacing: .02em; color: #fff; overflow-wrap: anywhere; }
+.ct-line-sub { display: block; margin-top: 5px; font-size: .98rem; font-weight: 600; color: #7ee3a6; }
 a.ct-line-value:hover { color: var(--yellow); }
 .ct-stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .ct-stretch:focus-visible { outline: none; }
@@ -96,6 +97,9 @@ a.ct-line-value:hover { color: var(--yellow); }
 .ct-line--wa .ct-line-label { color: #7ee3a6; }
 .ct-line--wa .ct-line-go { background: var(--wa); color: #062b14; }
 .ct-line--wa:hover { border-color: var(--wa); }
+.ct-line--insta { background: linear-gradient(160deg, rgba(225,48,108,.2), rgba(13,26,54,.9) 60%); border-color: rgba(225,48,108,.38); }
+.ct-line--insta .ct-line-ico { background: rgba(225,48,108,.16); border-color: rgba(225,48,108,.55); color: #ff8fb4; }
+.ct-line--insta .ct-line-label { color: #ff9dbd; }
 .ct-line--form { background: linear-gradient(160deg, rgba(255,205,31,.12), rgba(13,26,54,.9) 60%); border-color: rgba(255,205,31,.28); }
 .ct-line--form .ct-line-ico { background: rgba(255,205,31,.14); border-color: rgba(255,205,31,.5); color: var(--yellow); }
 .ct-line--form .ct-line-label { color: var(--gold-2); }

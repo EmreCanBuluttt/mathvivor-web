@@ -55,6 +55,24 @@
     ($("[data-email-text]", el) || el).textContent = email;
   });
   $$("[data-email-row]").forEach(function (el) { el.hidden = !email; });
+  /* WhatsApp number (written like the matching entry in phones) and user name, shown on the contact card */
+  $$("[data-whatsapp-number]").forEach(function (el) {
+    var shown = phones.filter(function (p) { return p.replace(/\D/g, "") === wa; })[0] || (wa ? "+" + wa : "");
+    if (shown) el.textContent = shown;
+  });
+  $$("[data-whatsapp-user]").forEach(function (el) { el.textContent = C.whatsappUser || ""; el.hidden = !C.whatsappUser; });
+
+  /* Instagram links: <a data-instagram hidden>; the handle goes into [data-instagram-text] when present */
+  var insta = String(C.instagram || "").trim().replace(/^@/, "");
+  $$("[data-instagram]").forEach(function (el) {
+    if (!insta) { el.hidden = true; return; }
+    el.href = "https://www.instagram.com/" + insta + "/";
+    el.target = "_blank"; el.rel = "noopener";
+    var t = $("[data-instagram-text]", el);
+    if (t) t.textContent = "@" + insta;
+    el.hidden = false;
+  });
+
   var anyChannel = phones.length || wa || email;
   $$("[data-contact-only]").forEach(function (el) { el.hidden = !anyChannel; });
   $$("[data-contact-empty]").forEach(function (el) { el.hidden = !!anyChannel; });

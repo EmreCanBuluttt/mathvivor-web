@@ -17,7 +17,7 @@ const at = arg("at", "");  // optional CSS selector: screenshots start at this e
 const base = arg("base", "http://localhost:4430");
 const port = 9400 + Math.floor(Math.random() * 500);
 const prof = mkdtempSync(join(tmpdir(), "mv-cdp-"));
-const CH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CH = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const chrome = spawn(CH, ["--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let tabs; for (let i = 0; i < 60; i++) { try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (tabs.length) break; } catch {} await sleep(250); }
