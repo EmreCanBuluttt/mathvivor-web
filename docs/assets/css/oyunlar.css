@@ -261,6 +261,7 @@ html:not(.js) .oy-bar, html:not(.js) [data-oy-pick] { display: none !important; 
 .oy-card-no { position: absolute; right: clamp(8px, 4cqi, 12px); bottom: -.1em; z-index: 1; font: 800 italic clamp(2.7rem, 25cqi, 5.6rem)/.8 var(--display); letter-spacing: -.02em; color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.78); pointer-events: none; }
 .oy-c-destek .oy-card-no { -webkit-text-stroke-color: rgba(11,18,34,.62); }
 .oy-card:is(.oy-card--photo, .oy-card--pic) .oy-card-no { top: clamp(10px, 3.6cqi, 14px); left: clamp(10px, 3.6cqi, 14px); right: auto; bottom: auto; display: grid; place-items: center; min-width: 46px; height: 38px; padding: 0 8px; border-radius: 10px; background: var(--c); color: #fff; -webkit-text-stroke: 0; font-size: 1.5rem; line-height: 1; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.oy-c-destek.oy-card--pic .oy-card-no { color: var(--ink); }
 
 /* body */
 .oy-card-body { position: relative; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(5px, 2.4cqi, 7px); padding: clamp(11px, 5cqi, 15px) clamp(12px, 6cqi, 18px) clamp(14px, 6.2cqi, 19px); }
@@ -287,7 +288,7 @@ html:not(.js) .oy-bar, html:not(.js) [data-oy-pick] { display: none !important; 
   .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card-art { flex: 0 0 41%; aspect-ratio: auto; min-height: 124px; border-radius: var(--art-r) 0 0 var(--art-r); }
   .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card-body { justify-content: center; }
   .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card-ask { right: auto; left: calc(41% - 52px); top: 8px; }
-  .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card-no { font-size: clamp(2.8rem, 12cqi, 4.6rem); }
+  .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card:not(.oy-card--pic) .oy-card-no { font-size: clamp(2.8rem, 12cqi, 4.6rem); }
   .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-glyph { --g: clamp(42px, 11cqi, 58px); }
   .oy-katalog:not(.is-query) :is(.oy-cell--solo, .oy-grid--ozel .oy-cell) .oy-card-name { font-size: clamp(1.35rem, 5.4cqi, 1.9rem); }
 }
