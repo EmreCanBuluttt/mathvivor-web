@@ -372,9 +372,10 @@
         doneTitle.textContent = COPY[0];
         doneText.textContent = COPY[1];
         doneScore.hidden = kind !== "sent";
-        openGmail.hidden = kind !== "choose";
+        /* Gmail refuses links over about 8200 characters (an accented letter takes 6); the other two ways still work */
+        openGmail.hidden = kind !== "choose" || openGmail.href.length > 8000;
         openApp.hidden = copyBtn.hidden = kind === "sent";
-        openApp.classList.toggle("btn--ghost", kind === "choose");
+        openApp.classList.toggle("btn--ghost", !openGmail.hidden);
         done.hidden = false;
         done.classList.remove("is-in"); void done.offsetWidth; done.classList.add("is-in");
         try { doneTitle.focus({ preventScroll: true }); } catch (e) { doneTitle.focus(); }
