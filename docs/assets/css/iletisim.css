@@ -277,6 +277,7 @@ select.ct-input option { background: var(--navy); color: #fff; }
 .ct-alert:empty { display: none; }
 .ct-alert strong { font-family: var(--display); font-size: 1.15rem; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
 .ct-alert a { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ct-alert .btn { display: flex; width: fit-content; min-height: 46px; margin-top: 14px; padding-inline: 20px; font-size: 1.05rem; }
 
 .ct-done { padding: clamp(18px, 4vw, 40px) 0 clamp(8px, 2vw, 18px); text-align: center; }
 .ct-done-score { display: inline-grid; place-items: center; min-width: 136px; padding: 6px 26px; margin-bottom: 18px; border-radius: 18px; background: #04070e; border: 2px solid rgba(255,205,31,.35); box-shadow: inset 0 0 24px rgba(0,0,0,.8), 0 0 0 6px rgba(13,26,54,.9); }

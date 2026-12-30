@@ -57,7 +57,7 @@ team, move, share, brain, compass, bolt, ball, star, target, clock, puzzle, shie
 flag, heart, megaphone, book, hand. Size them with CSS (width/height); stroke uses currentColor.
 
 ## JS helpers (main.js, global `window.MV`)
-- `MV.contact` → `{ phones: [...], whatsapp: "90…", email: "", formEndpoint: "" }` from `assets/js/config.js`.
+- `MV.contact` → `{ phones: [...], whatsapp: "90…", email: "", formEndpoint: "", formKey: "" }` from `assets/js/config.js`.
 - `MV.waLink(text)` → `https://wa.me/<num>?text=…` or `""` when no WhatsApp number.
 - `MV.confetti(x, y, n)` — celebratory burst at viewport coordinates (no-op with reduced motion).
 - Declarative contact hooks (filled by main.js): `[data-contact-phones]` (all phones as tel links),

@@ -26,7 +26,7 @@
   var wa = String(C.whatsapp || "").replace(/\D/g, "");
   var email = String(C.email || "").trim();
   var tel = function (p) { return "tel:" + p.replace(/[^\d+]/g, ""); };
-  MV.contact = { phones: phones, whatsapp: wa, email: email, formEndpoint: C.formEndpoint || "" };
+  MV.contact = { phones: phones, whatsapp: wa, email: email, formEndpoint: C.formEndpoint || "", formKey: C.formKey || "" };
   MV.waLink = function (text) { return wa ? "https://wa.me/" + wa + (text ? "?text=" + encodeURIComponent(text) : "") : ""; };
 
   /* data-contact-phones="icon" puts a phone icon in front of each number (footer rows) */

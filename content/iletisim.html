@@ -187,8 +187,9 @@
             <p class="ct-err" id="ct-ad-err" hidden></p>
           </div>
           <div class="ct-field">
-            <label for="ct-kurum">Kurum <span class="ct-opt">(isteğe bağlı)</span></label>
-            <input class="ct-input" id="ct-kurum" name="kurum" type="text" autocomplete="organization" maxlength="120">
+            <label for="ct-eposta">E-posta <span class="ct-req" aria-hidden="true">*</span></label>
+            <input class="ct-input" id="ct-eposta" name="eposta" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="120" required>
+            <p class="ct-err" id="ct-eposta-err" hidden></p>
           </div>
           <div class="ct-field">
             <label for="ct-tel">Telefon <span class="ct-opt">(isteğe bağlı)</span></label>
@@ -196,6 +197,10 @@
             <p class="ct-err" id="ct-telefon-err" hidden></p>
           </div>
           <div class="ct-field">
+            <label for="ct-kurum">Kurum <span class="ct-opt">(isteğe bağlı)</span></label>
+            <input class="ct-input" id="ct-kurum" name="kurum" type="text" autocomplete="organization" maxlength="120">
+          </div>
+          <div class="ct-field ct-field--full">
             <label for="ct-konu">Konu</label>
             <select class="ct-input" id="ct-konu" name="konu" aria-describedby="ct-konu-hint">
               <option value="">Bir konu seçin</option>
@@ -248,11 +253,13 @@
         </form>
 
         <div class="ct-done" data-ct-done hidden>
-          <div class="ct-done-score" aria-hidden="true"><span>+2</span></div>
+          <div class="ct-done-score" data-ct-done-score aria-hidden="true"><span>+2</span></div>
           <h3 class="ct-done-title" tabindex="-1" data-ct-done-title>Sayı!</h3>
           <p class="ct-done-text" data-ct-done-text></p>
           <div class="btn-row ct-done-actions">
-            <a class="btn btn--wa" href="#" data-ct-done-wa target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp’ı aç</a>
+            <a class="btn" href="#" data-ct-gmail target="_blank" rel="noopener" hidden><svg aria-hidden="true"><use href="#i-mail"/></svg><span><span lang="en">Gmail</span>’de aç<span class="sr-only"> (yeni sekmede açılır)</span></span></a>
+            <a class="btn btn--ghost" href="#" data-ct-mailapp hidden><svg aria-hidden="true"><use href="#i-mail"/></svg><span data-ct-mailapp-label>E-posta uygulamasında aç</span></a>
+            <button class="btn btn--ghost" type="button" data-ct-copy hidden>Metni kopyala</button>
             <button class="btn btn--ghost" type="button" data-ct-again>Yeni mesaj yaz</button>
           </div>
         </div>

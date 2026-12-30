@@ -1,5 +1,5 @@
 /* Mathvivor — contact page (message form + basketball submit) and legal-page table of contents.
-   Runs after main.js (needs window.MV.contact / MV.waLink). Every part bails out quietly when its markup is absent. */
+   Runs after main.js (needs window.MV.contact). Every part bails out quietly when its markup is absent. */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -42,9 +42,10 @@
 
     var contact = MV.contact || {};
     var endpoint = String(contact.formEndpoint || "").trim();
-    var hasWa = !!(contact.whatsapp && typeof MV.waLink === "function" && MV.waLink(""));
+    var key = String(contact.formKey || "").trim();
     var email = String(contact.email || "").trim();
-    var mode = endpoint ? "endpoint" : hasWa ? "wa" : email ? "mail" : "";
+    /* relay: a form service e-mails the message to us; draft: the visitor sends a ready-made e-mail */
+    var mode = endpoint && key ? "relay" : email ? "draft" : "";
 
     var live = $("[data-ct-live]");
     var say = function (msg) { if (!live) return; live.textContent = ""; setTimeout(function () { live.textContent = msg; }, 60); };
@@ -72,7 +73,10 @@
     var done = $("[data-ct-done]", wrap);
     var doneTitle = $("[data-ct-done-title]", wrap);
     var doneText = $("[data-ct-done-text]", wrap);
-    var doneWa = $("[data-ct-done-wa]", wrap);
+    var doneScore = $("[data-ct-done-score]", wrap);
+    var openGmail = $("[data-ct-gmail]", wrap);
+    var openApp = $("[data-ct-mailapp]", wrap);
+    var copyBtn = $("[data-ct-copy]", wrap);
     var again = $("[data-ct-again]", wrap);
     var count = $("[data-ct-count]", form);
     var select = f.konu;
@@ -81,9 +85,8 @@
     var attempted = false;
 
     var NOTES = {
-      endpoint: "Mesajınız doğrudan bize iletilir.",
-      wa: "Gönderdiğinizde mesajınız WhatsApp’ta hazır metin olarak açılır; göndermek için WhatsApp’ta onaylamanız yeterli.",
-      mail: "Gönderdiğinizde e-posta uygulamanızda hazır bir taslak açılır."
+      relay: "Mesajınız bize doğrudan e-posta olarak iletilir.",
+      draft: "Mesajınız hazır bir e-posta taslağına dönüşür; taslağı gönderdiğinizde bize ulaşır."
     };
     if (channel) channel.textContent = NOTES[mode];
 
@@ -93,6 +96,12 @@
         var v = el.value.trim();
         if (!v) return "Lütfen adınızı ve soyadınızı yazın.";
         if (v.length < 2) return "Ad soyad en az 2 karakter olmalı.";
+        return "";
+      },
+      eposta: function (el) {
+        var v = el.value.trim();
+        if (!v) return "Lütfen e-posta adresinizi yazın.";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v) || (el.validity && el.validity.typeMismatch)) return "E-posta adresi eksik ya da hatalı görünüyor; ad@ornek.com biçiminde yazın.";
         return "";
       },
       telefon: function (el) {
@@ -209,21 +218,32 @@
     function collect() {
       return {
         ad: f.ad.value.trim(),
-        kurum: f.kurum.value.trim(),
+        eposta: f.eposta.value.trim(),
         telefon: f.telefon.value.trim(),
+        kurum: f.kurum.value.trim(),
         konu: TOPICS[select.value] || "",
         mesaj: f.mesaj.value.trim()
       };
     }
-    function compose(d, bold) {
-      var b = function (s) { return bold ? "*" + s + "*" : s; };
-      var lines = ["Merhaba Mathvivor,", ""];
-      lines.push(b("Ad Soyad:") + " " + d.ad);
-      if (d.kurum) lines.push(b("Kurum:") + " " + d.kurum);
-      if (d.telefon) lines.push(b("Telefon:") + " " + d.telefon);
-      if (d.konu) lines.push(b("Konu:") + " " + d.konu);
-      lines.push("", b("Mesaj:"), d.mesaj, "", "(mathvivor.com iletişim formundan)");
+    /* the sender's name is in the subject so that mail apps do not stack different people into one conversation */
+    function subject(d) { return "Mathvivor iletişim: " + d.ad + (d.konu ? " (" + d.konu + ")" : ""); }
+    function compose(d) {
+      var lines = ["Merhaba Mathvivor,", "", "Ad Soyad: " + d.ad, "E-posta: " + d.eposta];
+      if (d.telefon) lines.push("Telefon: " + d.telefon);
+      if (d.kurum) lines.push("Kurum: " + d.kurum);
+      if (d.konu) lines.push("Konu: " + d.konu);
+      lines.push("", "Mesaj:", d.mesaj, "", "(mathvivor.com iletişim formundan)");
       return lines.join("\n");
+    }
+    /* Web3Forms fields: the English names are its own, the others reach the inbox as they are written here */
+    function relayFields(d) {
+      var o = { access_key: key, subject: subject(d), from_name: "Mathvivor iletişim formu", "Ad Soyad": d.ad, email: d.eposta };
+      if (d.telefon) o["Telefon"] = d.telefon;
+      if (d.kurum) o["Kurum"] = d.kurum;
+      if (d.konu) o["Konu"] = d.konu;
+      o["Mesaj"] = d.mesaj;
+      o["KVKK onayı"] = "Evet";
+      return o;
     }
 
     /* ---------- states ---------- */
@@ -245,10 +265,15 @@
       var phones = (contact.phones || []).map(function (p) {
         return '<a href="tel:' + p.replace(/[^\d+]/g, "") + '">' + esc(p) + "</a>";
       }).join(" · ");
-      var wa = hasWa ? ' · <a href="' + esc(MV.waLink(compose(collect(), true))) + '" target="_blank" rel="noopener">WhatsApp</a>' : "";
-      errorBox.innerHTML = "<strong>Top potadan döndü.</strong> Mesaj gönderilemedi; bağlantınızı kontrol edip yeniden deneyin" +
-        (phones || wa ? " ya da bize doğrudan ulaşın: " + phones + wa : ".");
+      errorBox.innerHTML = "<strong>Top potadan döndü.</strong> Mesaj gönderilemedi; yazdıklarınız duruyor. Bağlantınızı kontrol edip yeniden deneyin" +
+        (phones ? " ya da bize doğrudan ulaşın: " + phones : ".") +
+        (email ? '<button class="btn btn--ghost" type="button" data-ct-as-draft>E-posta taslağı olarak aç</button>' : "");
     }
+    errorBox.addEventListener("click", function (e) {
+      if (!e.target.closest("[data-ct-as-draft]") || busy) return;
+      var bad = checkAll();
+      if (bad.length) bad[0].focus(); else openDraft(collect());
+    });
 
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
@@ -296,20 +321,60 @@
       anim.oncancel = finish;
     }
 
-    function success(kind, waUrl) {
+    /* Phones open the mail app at once. On a computer many people read mail in the browser, so the card lets them
+       choose instead of starting a program they may never have set up. */
+    var PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    var draftText = "";
+    function openDraft(d) {
+      var subj = encodeURIComponent(subject(d));
+      draftText = compose(d);
+      openApp.href = "mailto:" + email + "?subject=" + subj + "&body=" + encodeURIComponent(draftText.replace(/\n/g, "\r\n"));
+      openGmail.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(email) + "&su=" + subj + "&body=" + encodeURIComponent(draftText);
+      if (PHONE) {
+        $("[data-ct-mailapp-label]", openApp).textContent = "Taslağı aç";
+        window.location.href = openApp.href;
+      }
+      showDone(PHONE ? "opened" : "choose");
+    }
+
+    copyBtn.addEventListener("click", function () {
+      var tell = function (ok) {
+        var msg = ok ? "Metin kopyalandı. Şu adrese yapıştırıp gönderin: " : "Tarayıcınız kopyalamaya izin vermedi. Bize şu adresten yazabilirsiniz: ";
+        doneText.innerHTML = msg + '<a href="mailto:' + esc(email) + '">' + esc(email) + "</a>";
+        say(msg + email);
+      };
+      var byHand = function () {
+        var t = document.createElement("textarea"), ok = false;
+        t.value = draftText; t.setAttribute("readonly", "");
+        t.style.cssText = "position:fixed;top:0;left:-9999px";
+        document.body.appendChild(t); t.select();
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(t);
+        copyBtn.focus();
+        tell(ok);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(draftText).then(function () { tell(true); }, byHand);
+      else byHand();
+    });
+
+    /* sent: the relay took the message; opened / choose: it is still a draft, so no score is shown yet */
+    function showDone(kind) {
       var COPY = {
-        endpoint: ["Sayı!", "Mesajınız bize ulaştı. Teşekkürler; oyun planını birlikte çizmek için size dönüş yapacağız."],
-        wa: ["Sayı! Mesajınız hazır.", "WhatsApp yeni bir pencerede açıldı; mesajınızı orada göndermeniz yeterli. Pencere açılmadıysa aşağıdaki düğmeyi kullanın."],
-        waBlocked: ["Sayı! Mesajınız hazır.", "Tarayıcınız yeni pencereyi açmadı. Hazırladığımız mesajı göndermek için aşağıdaki WhatsApp düğmesine dokunun."],
-        mail: ["Sayı! Taslağınız hazır.", "E-posta uygulamanızda açılan taslağı göndermeniz yeterli." + (email ? " Açılmadıysa " + email + " adresine yazabilirsiniz." : "")]
+        sent: ["Sayı!", "Mesajınız bize ulaştı. Teşekkürler; oyun planını birlikte çizmek için size dönüş yapacağız."],
+        opened: ["Top sizde!", "Mesajınız e-posta uygulamanızda hazır bir taslak olarak açıldı; gönderdiğinizde bize ulaşır. Açılmadıysa aşağıdaki düğmeye dokunun."],
+        choose: ["Top sizde!", "Mesajınız hazır. Nereden göndereceğinizi seçin; taslağı gönderdiğinizde bize ulaşır."]
       }[kind];
+      busy = true;
       shoot(function () {
         form.hidden = true;
         var head = $(".ct-formcard-head", wrap);
         if (head) head.hidden = true;
         doneTitle.textContent = COPY[0];
         doneText.textContent = COPY[1];
-        if (doneWa) { doneWa.hidden = !waUrl; if (waUrl) doneWa.href = waUrl; }
+        doneScore.hidden = kind !== "sent";
+        openGmail.hidden = kind !== "choose";
+        openApp.hidden = copyBtn.hidden = kind === "sent";
+        openApp.classList.toggle("btn--ghost", kind === "choose");
         done.hidden = false;
         done.classList.remove("is-in"); void done.offsetWidth; done.classList.add("is-in");
         try { doneTitle.focus({ preventScroll: true }); } catch (e) { doneTitle.focus(); }
@@ -333,27 +398,10 @@
         bad[0].focus();
         return;
       }
-      if (f._gotcha && f._gotcha.value) { success(mode === "wa" ? "endpoint" : mode, ""); return; }
       var d = collect();
+      if (mode === "draft") { openDraft(d); return; }
+      if (f._gotcha && f._gotcha.value) { showDone("sent"); return; }
 
-      if (mode === "wa") {
-        var url = MV.waLink(compose(d, true));
-        /* no "noopener" feature here: it would make window.open() return null and hide a blocked popup */
-        var win = null;
-        try { win = window.open(url, "_blank"); } catch (err) { win = null; }
-        if (win) { try { win.opener = null; } catch (err) { /* cross-origin already */ } }
-        success(win ? "wa" : "waBlocked", url);
-        return;
-      }
-
-      if (mode === "mail") {
-        var subject = "Mathvivor iletişim formu" + (d.konu ? " — " + d.konu : "");
-        window.location.href = "mailto:" + email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(compose(d, false).replace(/\n/g, "\r\n"));
-        success("mail", "");
-        return;
-      }
-
-      /* endpoint (Formspree-style JSON) */
       setBusy(true);
       say("Mesajınız gönderiliyor.");
       var ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -361,18 +409,18 @@
       fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          "Ad Soyad": d.ad, "Kurum": d.kurum, "Telefon": d.telefon, "Konu": d.konu || "Belirtilmedi",
-          "Mesaj": d.mesaj, "KVKK onayı": "Evet", "Sayfa": window.location.href.split("#")[0],
-          _subject: "Mathvivor iletişim formu" + (d.konu ? " — " + d.konu : "")
-        }),
+        body: JSON.stringify(relayFields(d)),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json().then(function (body) {
+          /* a 200 alone is no proof of delivery: the relay says so in the body */
+          if (!res.ok || !body || String(body.success) !== "true") throw new Error("HTTP " + res.status);
+        });
+      }).then(function () {
         clearTimeout(timer);
         setBusy(false);
-        success("endpoint", "");
-      }).catch(function () {
+        showDone("sent");
+      }, function () {
         clearTimeout(timer);
         setBusy(false);
         miss();
@@ -382,7 +430,7 @@
 
     if (again) again.addEventListener("click", function () {
       form.reset();
-      attempted = false;
+      attempted = busy = false;
       Object.keys(RULES).forEach(function (n) { setError(n, ""); });
       setTopic(topicKey(param), false); showHint(); updateCount();
       submitBtn.classList.remove("is-shot");
